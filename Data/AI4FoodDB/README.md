@@ -32,6 +32,7 @@ File [`participant_information.csv`](https://github.com/AI4Food/AI4FoodDB/blob/m
 -   `group`: **Intervention Group Assignment**. Participants were divided into two groups:
     -   **Group 1** began with traditional/manual data collection methods and later transitioned to digital methods.
     -   **Group 2** began with digital data collection methods and later transitioned to traditional/manual methods.
+-   `age`: **Age of the Participant**. Age of the participant in years (this column is present in `participant_information.csv`).
 -   `sex`: **Sex of the Participant (Female or Male)**.    
 -   `usual_weight_kg`: **Usual Weight**. Self-reported or previously recorded weight of the participant, measured in kilograms (kg).    
 -   `weight_5years_kg`: **Weight Five Years Ago**. Self-reported weight of the participant five years prior to the intervention, measured in kilograms (kg).    
@@ -204,3 +205,11 @@ Digital data was collected via FitBit devices, which continuously measured physi
 ### Manual Data
 The **Additional Information** dataset contains supplementary data on various aspects related to cognitive function, COVID-19 symptoms, and system usability. We provide the **System Usability Scale (SUS)**, where participants completed the System Usability Scale (SUS) to evaluate their experience with the digital tools used during the study. The survey consisted of 10 items, and responses from 96 participants are stored in the dataset. The data is stored in a CSV file that includes participant responses to the 10 items of the SUS survey, assessing the usability and user satisfaction with the digital tools used during the intervention.
 
+----------
+
+## Notes from the CarePath-AI data audit
+
+- Missing values also appear as `\N` (not only `"NA"` or an empty string) in some columns, for example `6a_hours_sleep`, `6b_hours_bed` in the Oviedo questionnaire and `1_wind_down` in DASS-21. Read the files with `na_values=["NA", "", "\\N"]`.
+- In the manual questionnaires (IPAQ, Oviedo, DASS-21) the `visit` column takes the values 1, 2 and 3. Group 1 has visits 1 and 2, Group 2 has visits 2 and 3.
+- In DASS-21.csv, `stress_score` is the raw sum of the 7 stress items (not multiplied by 2).
+- Details: see `data_audit/data_audit_report.md`.
