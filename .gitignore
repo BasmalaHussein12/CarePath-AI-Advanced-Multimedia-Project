@@ -1,0 +1,16 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Participant-level outputs
+ml/models/final_participants_clusters.csv
+ml/models/participants_clusters.csv
+ml/models/holdout_predictions.csv
+
+# Intermediate results
+ml/models/cluster_profiles.csv
+ml/models/clustering_results.csv
+
+# Holdout-only scaler
+ml/models/holdout_scaler.pkl
