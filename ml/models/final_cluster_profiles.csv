@@ -1,0 +1,5 @@
+,sleep_hours,sleep_hours,sleep_hours,activity_met_min_week,activity_met_min_week,activity_met_min_week,stress_score,stress_score,stress_score
+,count,mean,median,count,mean,median,count,mean,median
+cluster,,,,,,,,,
+0,31,6.387096774193548,6.5,31,3495.106451612903,3252.0,31,4.967741935483871,4.0
+1,64,6.3390625,6.25,64,1159.890625,1104.0,64,3.765625,3.0

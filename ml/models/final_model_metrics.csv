@@ -1,0 +1,2 @@
+participants,n_clusters,silhouette_score,random_state
+95,2,0.2920684817828337,42
