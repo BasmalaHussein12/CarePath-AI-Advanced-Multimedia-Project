@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CarePath AI | Lifestyle Assessment</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f3f5fa;
+  color: #17233c;
+}
+header {
+  background: #14284b;
+  color: white;
+  padding: 28px 7%;
+}
+header h1 { margin: 0 0 8px; font-size: 28px; }
+header p { margin: 0; color: #cbd6e8; }
+.container { max-width: 1050px; margin: 28px auto; padding: 0 18px; }
+.panel {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 20px #14284b0c;
+}
+h2 { margin-top: 0; font-size: 20px; }
+h3 { margin-bottom: 8px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+label { display: block; font-weight: 600; margin-bottom: 8px; }
+input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d7deea;
+  border-radius: 9px;
+  font-size: 15px;
+}
+.hint { color: #71809a; font-size: 13px; margin-top: 6px; }
+.question {
+  padding: 15px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+.question:last-child { border: 0; }
+.options { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.options label {
+  font-weight: 400;
+  background: #f3f6fb;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button {
+  border: 0;
+  border-radius: 10px;
+  background: #2463d3;
+  color: white;
+  padding: 14px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled { opacity: .6; cursor: wait; }
+#message { margin-top: 14px; font-weight: bold; }
+.hidden { display: none; }
+.metric {
+  background: #f6f8fc;
+  border-radius: 13px;
+  padding: 18px;
+}
+.metric .value { font-size: 27px; font-weight: bold; margin: 12px 0 5px; }
+.metric .status { color: #52627c; font-size: 14px; }
+.track {
+  height: 9px;
+  background: #e2e8f2;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 13px;
+}
+.fill { height: 100%; border-radius: 20px; background: #3478df; }
+.context-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+.context-row:last-child { border: 0; }
+.tag {
+  background: #eaf1ff;
+  color: #2455a2;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.rec {
+  border: 1px solid #e4e9f2;
+  border-right: 5px solid #3478df;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 12px 0;
+}
+.rec.high { border-right-color: #d94b4b; }
+.rec.medium { border-right-color: #e6a23c; }
+.rec.low { border-right-color: #3478df; }
+.rec p { color: #52627c; line-height: 1.7; }
+.small { color: #71809a; font-size: 13px; }
+.error { color: #c62828; }
+.success { color: #16834a; }
+@media (max-width: 600px) {
+  header { padding: 24px 18px; }
+  .panel { padding: 18px; }
+  .context-row { flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <h1>CarePath AI</h1>
+  <p>Your lifestyle assessment and personalized recommendations</p>
+</header>
+
+<main class="container">
+
+  <section class="panel">
+    <h2>1. Lifestyle Assessment</h2>
+    <p class="hint">اكتبي إجاباتك، وبعدها اضغطي Analyze Assessment.</p>
+
+    <div class="grid">
+      <div>
+        <label for="sleep">Sleep duration</label>
+        <input id="sleep" type="text" value="I sleep 5 hours">
+        <div class="hint">Example: I sleep 7 hours</div>
+      </div>
+
+      <div>
+        <label for="walking">Walking activity</label>
+        <input id="walking" type="text" value="3 days per week for 30 minutes">
+        <div class="hint">Example: 3 days per week for 30 minutes</div>
+      </div>
+
+      <div>
+        <label for="moderate">Moderate activity</label>
+        <input id="moderate" type="text" value="2 days per week for 30 minutes">
+        <div class="hint">Example: 2 days per week for 30 minutes</div>
+      </div>
+
+      <div>
+        <label for="vigorous">Vigorous activity</label>
+        <input id="vigorous" type="text" value="1 day per week for 20 minutes">
+        <div class="hint">For no activity, enter: 0 days per week for 0 minutes</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Stress Assessment</h2>
+    <p class="hint">فكّري في إحساسك خلال آخر أسبوع. اختاري إجابة واحدة لكل سؤال.</p>
+    <div id="questions"></div>
+    <p class="small">Prototype wording for UI testing. Use a validated Arabic DASS-21 version before real-world assessment.</p>
+  </section>
+
+  <section class="panel">
+    <button id="analyzeBtn" onclick="analyze()">Analyze Assessment</button>
+    <div id="message"></div>
+  </section>
+
+  <section id="results" class="hidden">
+    <section class="panel">
+      <h2>3. Your Assessment Results</h2>
+      <div class="grid" id="metrics"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Cluster Context</h2>
+      <p class="small">Comparison with the statistical profile of the assigned cluster, not a medical classification.</p>
+      <div id="context"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Your Recommendations</h2>
+      <div id="recommendations"></div>
+    </section>
+  </section>
+</main>
+
+<script>
+const API_URL = "http://127.0.0.1:8000/analyze-text";
+
+const questions = [
+  "لقيت صعوبة إنك تهدأ وتفصل عن التوتر؟",
+  "لقيت نفسك بتبالغ في رد فعلك تجاه المواقف؟",
+  "حسّيت إنك بتستهلك طاقة عصبية كبيرة؟",
+  "لقيت نفسك بتتوتر أو تتعصب بسهولة؟",
+  "لقيت صعوبة إنك تسترخي؟",
+  "كنت متضايق من أي حاجة بتعطلك عن اللي بتعمله؟",
+  "حسّيت إنك سريع الاستثارة أو حساس بشكل زائد؟"
+];
+
+const answerLabels = [
+  "0 - لم يحدث إطلاقًا",
+  "1 - بدرجة بسيطة",
+  "2 - بدرجة ملحوظة",
+  "3 - بدرجة كبيرة جدًا"
+];
+
+const questionsContainer = document.getElementById("questions");
+
+questions.forEach((question, index) => {
+  const div = document.createElement("div");
+  div.className = "question";
+  div.innerHTML = `
+    <strong>${index + 1}. ${question}</strong>
+    <div class="options">
+      ${answerLabels.map((label, value) => `
+        <label>
+          <input type="radio" name="stress${index}" value="${value}" ${value === 0 ? "checked" : ""}>
+          ${label}
+        </label>
+      `).join("")}
+    </div>
+  `;
+  questionsContainer.appendChild(div);
+});
+
+function getStressAnswers() {
+  const answers = [];
+
+  for (let i = 0; i < 7; i++) {
+    const selected = document.querySelector(`input[name="stress${i}"]:checked`);
+    if (!selected) throw new Error("Please answer all 7 stress questions.");
+    answers.push(Number(selected.value));
+  }
+
+  return answers;
+}
+
+function displayMetric(title, value, status, percent, maxLabel) {
+  return `
+    <div class="metric">
+      <div class="small">${title}</div>
+      <div class="value">${value}</div>
+      <div class="status">${status || "No status available"}</div>
+      <div class="track">
+        <div class="fill" style="width:${Math.min(100, Math.max(0, percent))}%"></div>
+      </div>
+      <div class="hint">${maxLabel}</div>
+    </div>
+  `;
+}
+
+function readable(value) {
+  if (!value) return "Not available";
+  return String(value).replaceAll("_", " ");
+}
+
+function renderResults(data) {
+  const features = data.extracted_features;
+  const analysis = data.analysis;
+  const stress = features.stress_score;
+  const activity = features.activity_met_min_week;
+  const sleep = features.sleep_hours;
+
+  document.getElementById("metrics").innerHTML =
+    displayMetric("Sleep", `${sleep} hours`, analysis.sleep.status, sleep / 9 * 100, "Reference: 7–9 hours") +
+    displayMetric("Physical Activity", `${activity} MET-min/week`, analysis.activity.status, activity / 3000 * 100, "Reference marker: 600 MET-min/week") +
+    displayMetric("Stress", `${stress} / 21`, analysis.stress.status, stress / 21 * 100, "Raw DASS-21 stress score");
+
+  const context = data.cluster_context || {};
+  document.getElementById("context").innerHTML = `
+    <div class="context-row"><strong>Assigned Cluster</strong><span class="tag">${data.cluster}</span></div>
+    <div class="context-row"><strong>Sleep comparison</strong><span>${readable(context.sleep_comparison)}</span></div>
+    <div class="context-row"><strong>Activity comparison</strong><span>${readable(context.activity_comparison)}</span></div>
+    <div class="context-row"><strong>Stress comparison</strong><span>${readable(context.stress_comparison)}</span></div>
+  `;
+
+  const recommendations = data.recommendations || [];
+  const recContainer = document.getElementById("recommendations");
+
+  if (recommendations.length === 0) {
+    recContainer.innerHTML = `
+      <div class="rec">
+        <h3>No immediate recommendations triggered</h3>
+        <p>Your current answers did not trigger any recommendation rules in this prototype.</p>
+      </div>`;
+  } else {
+    recContainer.innerHTML = recommendations.map(rec => {
+      const priority = String(rec.priority || "medium").toLowerCase();
+      const title = rec.title || rec.name || "Recommendation";
+      const message = rec.message || rec.description || rec.reason || "";
+      const action = rec.action || rec.suggested_action || "";
+
+      return `
+        <div class="rec ${priority}">
+          <span class="tag">${readable(priority)} priority</span>
+          <h3>${title}</h3>
+          <p>${message}</p>
+          ${action ? `<strong>${action}</strong>` : ""}
+        </div>`;
+    }).join("");
+  }
+
+  document.getElementById("results").classList.remove("hidden");
+}
+
+async function analyze() {
+  const button = document.getElementById("analyzeBtn");
+  const message = document.getElementById("message");
+  const results = document.getElementById("results");
+
+  results.classList.add("hidden");
+  button.disabled = true;
+  button.textContent = "Analyzing...";
+  message.className = "";
+  message.textContent = "Sending your answers to CarePath AI...";
+
+  try {
+    const payload = {
+      sleep_text: document.getElementById("sleep").value.trim(),
+      walking_text: document.getElementById("walking").value.trim(),
+      moderate_text: document.getElementById("moderate").value.trim(),
+      vigorous_text: document.getElementById("vigorous").value.trim(),
+      stress_answers: getStressAnswers()
+    };
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const detail = typeof data.detail === "string"
+        ? data.detail
+        : JSON.stringify(data.detail || data);
+      throw new Error(detail);
+    }
+
+    renderResults(data);
+    message.className = "success";
+    message.textContent = "Assessment completed successfully.";
+  } catch (error) {
+    message.className = "error";
+    message.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Analyze Assessment";
+  }
+}
+</script>
+</body>
+</html>
